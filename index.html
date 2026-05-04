@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdPlay — 腾讯视频广告游戏化演示</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+<template id="__bundler_thumbnail" data-bg-color="#f0ede8">
+  <svg viewBox="0 0 390 844" xmlns="http://www.w3.org/2000/svg">
+    <!-- Phone shell -->
+    <rect x="20" y="10" width="350" height="824" rx="48" fill="#e8e4de"/>
+    <rect x="28" y="18" width="334" height="808" rx="42" fill="#faf9f7"/>
+    <!-- Notch -->
+    <rect x="130" y="18" width="130" height="30" rx="0" fill="#e8e4de"/>
+    <rect x="130" y="18" width="130" height="22" rx="0" fill="#faf9f7"/>
+    <rect x="130" y="28" width="130" height="22" rx="11" fill="#e8e4de"/>
+    <!-- Video area -->
+    <rect x="28" y="58" width="334" height="190" fill="#0d0820"/>
+    <text x="195" y="145" textAnchor="middle" fontSize="36" fontWeight="900" fill="rgba(255,255,255,0.85)" fontFamily="sans-serif">繁　花</text>
+    <text x="195" y="170" textAnchor="middle" fontSize="11" fill="rgba(255,255,255,0.35)" fontFamily="sans-serif" letterSpacing="3">BLOSSOMS · SHANGHAI</text>
+    <!-- Progress bar -->
+    <rect x="28" y="248" width="334" height="3" fill="rgba(255,255,255,0.2)"/>
+    <rect x="28" y="248" width="280" height="3" fill="#e8501a"/>
+    <!-- AdPlay card -->
+    <rect x="44" y="420" width="302" height="110" rx="16" fill="#fff8f5" stroke="rgba(232,80,26,0.25)" strokeWidth="1.5"/>
+    <rect x="60" y="436" width="80" height="16" rx="8" fill="rgba(232,80,26,0.12)"/>
+    <text x="100" y="448" textAnchor="middle" fontSize="9" fill="#e8501a" fontFamily="sans-serif" fontWeight="700">AD PLAY · 限时</text>
+    <text x="60" y="472" fontSize="14" fill="#1a1a1a" fontFamily="sans-serif" fontWeight="800">纯甄邀您玩游戏，免费解锁下一集！</text>
+    <!-- CTA button -->
+    <rect x="60" y="490" width="270" height="32" rx="10" fill="url(#ctaGrad)"/>
+    <text x="195" y="511" textAnchor="middle" fontSize="13" fill="white" fontFamily="sans-serif" fontWeight="700">▶ 开始游戏 · 约10分钟</text>
+    <defs>
+      <linearGradient id="ctaGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#e8501a"/>
+        <stop offset="100%" stopColor="#f5a623"/>
+      </linearGradient>
+    </defs>
+    <!-- Home indicator -->
+    <rect x="148" y="828" width="94" height="4" rx="2" fill="rgba(0,0,0,0.15)"/>
+  </svg>
+</template>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #f0ede8;
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ── Phone shell ── */
+.phone-shell {
+  width: 390px; height: 844px;
+  background: #e8e4de;
+  border-radius: 54px;
+  position: relative;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.06),
+    0 0 0 10px #d8d4ce,
+    0 0 0 11px rgba(0,0,0,0.04),
+    0 40px 100px rgba(0,0,0,0.18);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.phone-shell::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 130px; height: 34px;
+  background: #e8e4de;
+  border-radius: 0 0 22px 22px;
+  z-index: 200;
+}
+.screen {
+  position: absolute; inset: 0;
+  border-radius: 54px;
+  overflow: hidden;
+  background: #faf9f7;
+}
+
+/* ── Status bar ── */
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 28px 0;
+  height: 50px;
+  position: relative; z-index: 100; flex-shrink: 0;
+}
+.status-bar .time { font-size: 15px; font-weight: 600; color: #1a1a1a; letter-spacing: 0.5px; }
+.status-bar .icons { display: flex; gap: 5px; align-items: center; }
+.status-bar .icons svg { fill: #1a1a1a; }
+
+.home-indicator {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  width: 134px; height: 5px;
+  background: rgba(0,0,0,0.15);
+  border-radius: 3px; z-index: 200;
+}
+.app-content { height: calc(844px - 50px); overflow: hidden; position: relative; }
+
+/* ── Back button ── */
+.back-btn {
+  width: 36px; height: 36px;
+  background: rgba(0,0,0,0.06);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #333; flex-shrink: 0;
+  transition: background 0.15s;
+}
+.back-btn:active { background: rgba(0,0,0,0.12); }
+
+/* ══════════ SCENE 1: Video ══════════ */
+.video-scene {
+  background: #000;
+  display: flex; flex-direction: column;
+  height: 100%; max-height: 100%;
+  overflow: hidden; position: relative; min-height: 0;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+@keyframes fadeOut { to{opacity:0} }
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.video-thumbnail {
+  width: 100%; height: 200px;
+  position: relative; overflow: hidden; flex-shrink: 0;
+}
+.episode-badge {
+  position: absolute; bottom: 10px; left: 14px;
+  background: rgba(0,0,0,0.55);
+  color: #fff; font-size: 11px; padding: 3px 9px; border-radius: 5px; z-index: 1;
+  backdrop-filter: blur(4px);
+}
+.video-progress-bar { width: 100%; height: 3px; background: rgba(255,255,255,0.2); flex-shrink: 0; }
+.video-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #e8501a, #f5a623);
+  position: relative;
+}
+.video-progress-fill::after {
+  content: '';
+  position: absolute; right: -5px; top: 50%; transform: translateY(-50%);
+  width: 11px; height: 11px; background: #fff; border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.4);
+}
+.video-controls {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; background: #000; flex-shrink: 0; white-space: nowrap;
+}
+.vc-left { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+.vc-right { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+.vc-time { color: rgba(255,255,255,0.55); font-size: 11px; white-space: nowrap; }
+.vc-btn { color: rgba(255,255,255,0.8); cursor: pointer; display: flex; align-items: center; }
+.vc-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+.episode-end-overlay {
+  background: #faf9f7;
+  border-radius: 20px 20px 0 0;
+  padding: 22px 20px 28px;
+  display: flex; flex-direction: column; gap: 14px;
+  animation: slideUp 0.45s cubic-bezier(0.34,1.1,0.64,1);
+}
+.end-title { color: #999; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; }
+.end-ep-name { color: #1a1a1a; font-size: 19px; font-weight: 800; margin-top: 3px; }
+.end-ep-sub { color: #888; font-size: 13px; margin-top: 3px; }
+
+.next-ep-card {
+  background: #f2f0ec;
+  border: 1px solid #e5e2dd;
+  border-radius: 14px; padding: 14px;
+  display: flex; gap: 12px; align-items: center;
+}
+.next-ep-thumb {
+  width: 68px; height: 44px;
+  background: linear-gradient(135deg, #e8e0f5, #d8d0f0);
+  border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.next-ep-info { flex: 1; }
+.next-ep-label { color: #999; font-size: 11px; }
+.next-ep-name { color: #1a1a1a; font-size: 14px; font-weight: 600; margin-top: 2px; }
+.next-ep-lock {
+  display: flex; align-items: center; gap: 4px;
+  color: #e8501a; font-size: 11px; margin-top: 4px; white-space: nowrap;
+}
+
+/* AdPlay trigger card */
+.adplay-trigger {
+  background: linear-gradient(135deg, #fff8f5 0%, #fff5ee 100%);
+  border: 1.5px solid rgba(232,80,26,0.2);
+  border-radius: 18px; padding: 18px;
+  position: relative; overflow: hidden; cursor: pointer;
+  box-shadow: 0 4px 20px rgba(232,80,26,0.08);
+}
+.adplay-trigger::before {
+  content: '';
+  position: absolute; top: -40px; right: -40px;
+  width: 140px; height: 140px;
+  background: radial-gradient(circle, rgba(245,166,35,0.12) 0%, transparent 70%);
+}
+.trigger-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(232,80,26,0.1);
+  border: 1px solid rgba(232,80,26,0.2);
+  color: #e8501a;
+  font-size: 10px; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+  letter-spacing: 0.8px; margin-bottom: 10px;
+  white-space: nowrap; text-transform: uppercase;
+}
+.trigger-headline { color: #1a1a1a; font-size: 16px; font-weight: 800; line-height: 1.3; }
+.trigger-sub { color: #888; font-size: 12px; margin-top: 4px; line-height: 1.5; }
+.trigger-cta {
+  margin-top: 14px;
+  background: linear-gradient(90deg, #e8501a, #f5a623);
+  color: #fff; font-size: 15px; font-weight: 700;
+  border: none; border-radius: 12px;
+  width: 100%; padding: 13px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: 'Noto Sans SC', sans-serif;
+  box-shadow: 0 6px 20px rgba(232,80,26,0.25);
+}
+
+/* ══════════ SCENE 2: AdPlay Home ══════════ */
+.adplay-scene {
+  background: #faf9f7;
+  display: flex; flex-direction: column; height: 100%;
+}
+.adplay-header {
+  padding: 14px 20px 12px;
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  border-bottom: 1px solid #f0ede8;
+}
+.adplay-logo { display: flex; align-items: center; gap: 8px; }
+.logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #e8501a, #f5a623);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-text { color: #1a1a1a; font-size: 18px; font-weight: 900; letter-spacing: -0.5px; }
+.logo-text span { color: #e8501a; }
+.coin-badge {
+  display: flex; align-items: center; gap: 5px;
+  background: #fff8f0;
+  border: 1px solid rgba(232,80,26,0.2);
+  border-radius: 20px; padding: 6px 12px;
+  cursor: pointer;
+}
+.coin-badge .coin-count { color: #e8501a; font-size: 15px; font-weight: 700; }
+.coin-badge .coin-label { color: #aaa; font-size: 11px; }
+
+.context-strip {
+  margin: 12px 20px 0;
+  background: #f5f3f0;
+  border: 1px solid #eae7e2;
+  border-radius: 12px; padding: 11px 14px;
+  display: flex; align-items: center; gap: 9px; flex-shrink: 0;
+}
+.context-dot { width: 7px; height: 7px; background: #e8501a; border-radius: 50%; flex-shrink: 0; }
+.context-text { color: #666; font-size: 12px; }
+.context-text strong { color: #1a1a1a; }
+
+.daily-progress {
+  margin: 12px 20px 0;
+  background: #fff;
+  border: 1px solid #eae7e2;
+  border-radius: 14px; padding: 14px 16px; flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.daily-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+.daily-title { color: #333; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.daily-reset { color: #bbb; font-size: 11px; white-space: nowrap; }
+.progress-track { height: 6px; background: #f0ede8; border-radius: 3px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #e8501a, #f5a623); border-radius: 3px; transition: width 0.8s ease; }
+.progress-label { display: flex; justify-content: space-between; margin-top: 6px; color: #bbb; font-size: 10px; gap: 8px; }
+.progress-label span { white-space: nowrap; }
+
+.section-label {
+  padding: 16px 20px 10px;
+  color: #bbb; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; flex-shrink: 0;
+}
+.game-cards-scroll {
+  padding: 0 20px 20px;
+  display: flex; flex-direction: column; gap: 10px;
+  overflow-y: auto; flex: 1;
+}
+
+/* Game cards */
+.game-card {
+  border-radius: 18px; overflow: hidden; cursor: pointer;
+  position: relative; transition: transform 0.15s ease, box-shadow 0.15s ease;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.game-card:active { transform: scale(0.97); }
+.game-card-inner { padding: 16px; display: flex; gap: 14px; align-items: flex-start; }
+
+.game-card.qa { background: #fff; border: 1.5px solid #ede9ff; }
+.game-card.sim { background: #fff; border: 1.5px solid #e0f5ee; }
+.game-card.story { background: #fff; border: 1.5px solid #ffeee8; }
+
+.game-card-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.game-card.qa .game-card-icon { background: #f0ecff; }
+.game-card.sim .game-card-icon { background: #e6f9f2; }
+.game-card.story .game-card-icon { background: #fff0eb; }
+
+.game-card-body { flex: 1; }
+.game-card-name { color: #1a1a1a; font-size: 15px; font-weight: 700; }
+.game-card-desc { color: #999; font-size: 12px; margin-top: 2px; line-height: 1.5; }
+.game-card-meta { display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: nowrap; overflow: hidden; }
+.meta-pill {
+  display: flex; align-items: center; gap: 3px;
+  font-size: 10px; padding: 3px 8px; border-radius: 20px;
+  font-weight: 600; white-space: nowrap; flex-shrink: 0;
+}
+.meta-pill.time { background: #f5f3f0; color: #999; }
+.meta-pill.reward { background: #fff5e8; color: #e8501a; border: 1px solid rgba(232,80,26,0.15); }
+.meta-pill.brand { background: #f5f3f0; color: #888; }
+.game-card-arrow { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #ccc; font-size: 20px; }
+
+/* ══════════ SCENE 3: Quiz ══════════ */
+.quiz-scene {
+  background: #faf9f7;
+  display: flex; flex-direction: column; height: 100%;
+}
+.quiz-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; flex-shrink: 0;
+  border-bottom: 1px solid #f0ede8;
+}
+.quiz-progress-dots { display: flex; gap: 5px; align-items: center; }
+.qdot { width: 6px; height: 6px; border-radius: 50%; background: #e8e4de; transition: all 0.3s ease; }
+.qdot.active { background: #e8501a; width: 18px; border-radius: 3px; }
+.qdot.done { background: rgba(232,80,26,0.35); }
+.quiz-coin-live { display: flex; align-items: center; gap: 4px; color: #e8501a; font-size: 14px; font-weight: 700; }
+
+.quiz-brand-strip {
+  margin: 14px 20px;
+  background: linear-gradient(90deg, #fff8f5, #fff5ee);
+  border: 1px solid rgba(232,80,26,0.15);
+  border-radius: 12px; padding: 10px 14px;
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+.brand-logo-placeholder {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, #e8f5f0, #d5eee8);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; overflow: hidden;
+}
+.brand-info { flex: 1; }
+.brand-name { color: #1a1a1a; font-size: 13px; font-weight: 600; }
+.brand-sub { color: #aaa; font-size: 11px; margin-top: 1px; }
+.ad-label {
+  font-size: 9px; color: #bbb;
+  border: 1px solid #ddd; border-radius: 3px;
+  padding: 1px 4px; letter-spacing: 0.5px;
+}
+
+.quiz-question-area {
+  flex: 1; padding: 0 20px;
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto;
+}
+.question-number { color: #bbb; font-size: 12px; }
+.question-text { color: #1a1a1a; font-size: 18px; font-weight: 700; line-height: 1.55; }
+.question-text .brand-highlight {
+  color: #e8501a; background: rgba(232,80,26,0.08);
+  padding: 0 4px; border-radius: 4px;
+}
+.options-list { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+.option-btn {
+  background: #fff; border: 1.5px solid #eae7e2;
+  border-radius: 14px; padding: 13px 16px;
+  color: #1a1a1a; font-size: 14px;
+  font-family: 'Noto Sans SC', sans-serif;
+  cursor: pointer; display: flex; align-items: center; gap: 12px;
+  transition: all 0.2s ease; text-align: left;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.option-btn:active { transform: scale(0.98); }
+.option-btn.selected { border-color: #e8501a; background: #fff8f5; }
+.option-btn.correct { border-color: #1ab87a; background: #f0fdf8; }
+.option-btn.wrong { border-color: #f04040; background: #fff5f5; }
+.option-letter {
+  width: 26px; height: 26px; border: 1.5px solid #e0ddd8;
+  border-radius: 7px; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #bbb; flex-shrink: 0;
+}
+.option-btn.selected .option-letter { border-color: #e8501a; color: #e8501a; background: rgba(232,80,26,0.08); }
+.option-btn.correct .option-letter { border-color: #1ab87a; color: #1ab87a; background: rgba(26,184,122,0.08); }
+.option-btn.wrong .option-letter { border-color: #f04040; color: #f04040; }
+
+.answer-feedback {
+  background: #f0fdf8; border: 1px solid rgba(26,184,122,0.25);
+  border-radius: 12px; padding: 12px 14px;
+  display: flex; gap: 10px; align-items: flex-start; margin-top: 4px;
+}
+.answer-feedback.wrong-feedback { background: #fff5f5; border-color: rgba(240,64,64,0.2); }
+.feedback-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.feedback-text { color: #555; font-size: 13px; line-height: 1.55; }
+.feedback-text strong { color: #1a1a1a; }
+
+.quiz-bottom { padding: 14px 20px 24px; flex-shrink: 0; }
+.next-btn {
+  width: 100%;
+  background: #e0ddd8; color: #bbb;
+  font-size: 16px; font-weight: 700;
+  border: none; border-radius: 14px; padding: 15px;
+  cursor: pointer; font-family: 'Noto Sans SC', sans-serif;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all 0.2s ease;
+}
+.next-btn.active {
+  background: linear-gradient(90deg, #e8501a, #f5a623);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(232,80,26,0.28);
+}
+
+/* ══════════ SCENE 4: Result ══════════ */
+.result-scene {
+  background: #faf9f7;
+  display: flex; flex-direction: column; height: 100%; align-items: center;
+}
+.result-header { padding: 14px 20px; width: 100%; flex-shrink: 0; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #f0ede8; }
+.result-content {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 0 24px; gap: 0;
+}
+.result-burst {
+  width: 110px; height: 110px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(245,166,35,0.15) 0%, transparent 70%);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+.result-emoji { font-size: 52px; }
+.result-title { color: #1a1a1a; font-size: 26px; font-weight: 900; text-align: center; }
+.result-sub { color: #999; font-size: 14px; text-align: center; margin-top: 6px; }
+.coin-earned {
+  margin-top: 24px;
+  background: linear-gradient(135deg, #fff8f0, #fff5e8);
+  border: 1px solid rgba(232,80,26,0.18);
+  border-radius: 20px; padding: 18px 36px; text-align: center;
+  box-shadow: 0 4px 16px rgba(232,80,26,0.08);
+}
+.coin-earned-amount {
+  font-size: 52px; font-weight: 900;
+  background: linear-gradient(90deg, #e8501a, #f5a623);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  line-height: 1;
+}
+.coin-earned-label { color: #aaa; font-size: 13px; margin-top: 4px; }
+.brand-recall {
+  width: 100%; margin-top: 18px;
+  background: #fff; border: 1px solid #eae7e2;
+  border-radius: 16px; padding: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.brand-recall-title { color: #bbb; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+.brand-recall-items { display: flex; gap: 8px; flex-wrap: wrap; }
+.brand-recall-item {
+  background: #f5f3f0; border: 1px solid #eae7e2;
+  border-radius: 8px; padding: 5px 10px;
+  font-size: 12px; color: #555;
+}
+.result-actions {
+  padding: 14px 20px 28px;
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; flex-shrink: 0;
+}
+.cta-primary {
+  background: linear-gradient(90deg, #e8501a, #f5a623);
+  color: #fff; font-size: 16px; font-weight: 700;
+  border: none; border-radius: 14px; padding: 15px;
+  cursor: pointer; font-family: 'Noto Sans SC', sans-serif; width: 100%;
+  box-shadow: 0 8px 24px rgba(232,80,26,0.25);
+}
+.cta-secondary {
+  background: #fff; color: #555;
+  font-size: 14px; font-weight: 500;
+  border: 1.5px solid #eae7e2; border-radius: 14px; padding: 13px;
+  cursor: pointer; font-family: 'Noto Sans SC', sans-serif; width: 100%;
+}
+
+/* ══════════ SCENE 5: Redeem ══════════ */
+.redeem-scene { background: #faf9f7; display: flex; flex-direction: column; height: 100%; }
+.redeem-header {
+  padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+  border-bottom: 1px solid #f0ede8;
+}
+.redeem-title-block { flex: 1; }
+.redeem-title { color: #1a1a1a; font-size: 18px; font-weight: 700; }
+.redeem-sub { color: #aaa; font-size: 12px; margin-top: 2px; }
+.total-coins {
+  background: #fff8f0; border: 1px solid rgba(232,80,26,0.2);
+  border-radius: 12px; padding: 8px 12px; text-align: center;
+}
+.total-coins-num { color: #e8501a; font-size: 22px; font-weight: 900; }
+.total-coins-unit { color: #bbb; font-size: 10px; }
+.redeem-tabs { display: flex; padding: 14px 20px 0; gap: 8px; flex-shrink: 0; }
+.tab-btn {
+  padding: 7px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1.5px solid #eae7e2; background: transparent;
+  color: #aaa; font-family: 'Noto Sans SC', sans-serif; transition: all 0.2s;
+}
+.tab-btn.active { background: #fff5ee; border-color: rgba(232,80,26,0.25); color: #e8501a; }
+.redeem-list {
+  flex: 1; padding: 14px 20px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.redeem-card {
+  background: #fff; border: 1.5px solid #eae7e2;
+  border-radius: 16px; padding: 16px;
+  display: flex; gap: 14px; align-items: center; cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.redeem-card:active { transform: scale(0.98); }
+.redeem-card.can-redeem { border-color: rgba(232,80,26,0.2); background: #fff8f5; }
+.redeem-card-icon {
+  width: 50px; height: 50px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0; background: #f5f3f0;
+}
+.redeem-card-body { flex: 1; }
+.redeem-card-name { color: #1a1a1a; font-size: 15px; font-weight: 600; }
+.redeem-card-desc { color: #aaa; font-size: 12px; margin-top: 2px; }
+.redeem-card-right { text-align: right; }
+.redeem-cost { display: flex; align-items: center; gap: 3px; color: #e8501a; font-size: 16px; font-weight: 700; justify-content: flex-end; }
+.redeem-btn {
+  margin-top: 6px;
+  background: linear-gradient(90deg, #e8501a, #f5a623);
+  border: none; border-radius: 8px; padding: 5px 12px;
+  color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+.redeem-btn.disabled { background: #eae7e2; color: #bbb; cursor: not-allowed; }
+
+/* ══════════ SCENE 6: Unlock ══════════ */
+.unlock-scene {
+  background: #faf9f7;
+  display: flex; flex-direction: column; height: 100%;
+  align-items: center; justify-content: center;
+  padding: 30px 24px; gap: 16px;
+}
+.unlock-anim {
+  width: 130px; height: 130px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(26,184,122,0.15) 0%, transparent 70%);
+  display: flex; align-items: center; justify-content: center;
+  animation: unlockPop 0.6s cubic-bezier(0.34,1.4,0.64,1);
+}
+@keyframes unlockPop { 0%{transform:scale(0.4);opacity:0} 100%{transform:scale(1);opacity:1} }
+.unlock-emoji { font-size: 60px; }
+.unlock-title { color: #1a1a1a; font-size: 24px; font-weight: 900; text-align: center; }
+.unlock-sub { color: #999; font-size: 14px; text-align: center; line-height: 1.6; }
+.unlock-ep-card {
+  width: 100%;
+  background: #fff; border: 1.5px solid #ede9ff;
+  border-radius: 18px; padding: 16px;
+  display: flex; gap: 14px; align-items: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+.unlock-ep-thumb {
+  width: 76px; height: 50px;
+  background: linear-gradient(135deg, #ede9ff, #ddd5ff);
+  border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 26px;
+}
+.unlock-ep-info { flex: 1; }
+.unlock-ep-label { color: #bbb; font-size: 11px; }
+.unlock-ep-name { color: #1a1a1a; font-size: 15px; font-weight: 700; margin-top: 2px; }
+.unlock-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #f0fdf8; border: 1px solid rgba(26,184,122,0.3);
+  color: #1ab87a; font-size: 11px; font-weight: 600;
+  padding: 3px 8px; border-radius: 20px; margin-top: 5px;
+}
+.watch-now-btn {
+  width: 100%;
+  background: linear-gradient(90deg, #7c4dff, #5c35e8);
+  color: #fff; font-size: 16px; font-weight: 700;
+  border: none; border-radius: 14px; padding: 15px;
+  cursor: pointer; font-family: 'Noto Sans SC', sans-serif;
+  box-shadow: 0 8px 24px rgba(124,77,255,0.25); margin-top: 6px;
+}
+.back-home-btn {
+  background: #fff; color: #888;
+  font-size: 14px; font-weight: 500;
+  border: 1.5px solid #eae7e2; border-radius: 14px; padding: 13px;
+  cursor: pointer; font-family: 'Noto Sans SC', sans-serif; width: 100%;
+}
+
+/* ── Outer wrapper ── */
+.page-bg {
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 30% 20%, rgba(232,80,26,0.05) 0%, transparent 55%),
+              radial-gradient(ellipse at 75% 80%, rgba(124,77,255,0.04) 0%, transparent 55%);
+  pointer-events: none;
+}
+.page-label {
+  position: fixed; top: 22px; left: 50%; transform: translateX(-50%);
+  color: rgba(0,0,0,0.18); font-size: 11px; letter-spacing: 2px;
+  font-family: 'Noto Sans SC', sans-serif; white-space: nowrap;
+}
+.flow-indicator { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.flow-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(0,0,0,0.12); transition: all 0.3s ease; }
+.flow-dot.active { background: #e8501a; width: 20px; border-radius: 3px; }
+
+/* ── SVG Icons ── */
+.icon-qa { color: #7c4dff; }
+.icon-sim { color: #1ab87a; }
+.icon-story { color: #e8501a; }
+
+/* ══════════ SCENE: Story Game ══════════ */
+.story-scene {
+  background: #faf9f7; display: flex; flex-direction: column; height: 100%;
+}
+.story-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; flex-shrink: 0; border-bottom: 1px solid #f0ede8;
+}
+.story-chapter { color: #aaa; font-size: 12px; font-weight: 500; }
+.story-coin-live { display: flex; align-items: center; gap: 4px; color: #e8501a; font-size: 14px; font-weight: 700; }
+
+.story-cinematic {
+  position: relative; margin: 12px 20px 0;
+  border-radius: 16px; overflow: hidden; flex-shrink: 0; height: 150px;
+  background: linear-gradient(135deg, #0d0820 0%, #1a0e2e 100%);
+}
+.story-scene-label {
+  position: absolute; bottom: 10px; left: 12px;
+  color: rgba(255,255,255,0.7); font-size: 11px;
+  background: rgba(0,0,0,0.45); padding: 3px 8px; border-radius: 6px;
+}
+.story-ad-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: rgba(232,80,26,0.9); color: white;
+  font-size: 9px; font-weight: 700;
+  padding: 2px 7px; border-radius: 5px; letter-spacing: 0.5px;
+}
+
+.story-narrative {
+  margin: 12px 20px 0; padding: 14px;
+  background: #fff; border: 1px solid #eae7e2; border-radius: 14px;
+  flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.story-narrator { color: #bbb; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 7px; }
+.story-text { color: #333; font-size: 14px; line-height: 1.7; }
+.story-text .brand-highlight { color: #e8501a; background: rgba(232,80,26,0.08); padding: 0 3px; border-radius: 3px; }
+
+.story-brand-insert {
+  margin: 10px 20px 0;
+  background: linear-gradient(90deg, #fff8f5, #fff5ee);
+  border: 1px solid rgba(232,80,26,0.15);
+  border-radius: 12px; padding: 10px 14px;
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+
+.story-choices {
+  flex: 1; padding: 10px 20px 0;
+  display: flex; flex-direction: column; gap: 9px; overflow-y: auto;
+}
+.story-choice-label { color: #bbb; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 2px; flex-shrink: 0; }
+.story-choice-btn {
+  background: #fff; border: 1.5px solid #eae7e2; border-radius: 14px;
+  padding: 13px 16px; display: flex; align-items: flex-start; gap: 12px;
+  cursor: pointer; text-align: left; transition: all 0.2s ease;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04); font-family: 'Noto Sans SC', sans-serif;
+  flex-shrink: 0;
+}
+.story-choice-btn:active { transform: scale(0.98); }
+.story-choice-btn.selected { border-color: #e8501a; background: #fff8f5; }
+.story-choice-btn.brand-choice { border-color: rgba(232,80,26,0.25); background: linear-gradient(135deg,#fff8f5,#fff); }
+.story-choice-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0; background: #f5f3f0;
+}
+.story-choice-btn.brand-choice .story-choice-icon { background: #fff0eb; }
+.story-choice-body { flex: 1; }
+.story-choice-title { color: #1a1a1a; font-size: 14px; font-weight: 600; }
+.story-choice-desc { color: #aaa; font-size: 12px; margin-top: 2px; line-height: 1.4; }
+.story-choice-tag {
+  margin-top: 5px; display: inline-flex; align-items: center; gap: 3px;
+  background: rgba(232,80,26,0.1); color: #e8501a;
+  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px;
+}
+
+.story-result-strip {
+  margin: 10px 20px 0;
+  background: linear-gradient(135deg, #fff8f5, #fff0e8);
+  border: 1.5px solid rgba(232,80,26,0.2);
+  border-radius: 16px; padding: 16px; flex-shrink: 0;
+  animation: slideUp 0.4s cubic-bezier(0.34,1.1,0.64,1);
+}
+.story-result-title { color: #1a1a1a; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.story-result-text { color: #555; font-size: 13px; line-height: 1.6; }
+.story-result-text .brand-highlight { color: #e8501a; font-weight: 600; }
+.story-bottom { padding: 12px 20px 24px; flex-shrink: 0; }
+
+/* ══════════ SCENE: Brand Video ══════════ */
+.brand-video-scene {
+  background: #000;
+  display: flex; flex-direction: column; height: 100%;
+  position: relative;
+}
+.bv-screen {
+  flex: 1; min-height: 0;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.bv-bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #0a1a0e 0%, #083018 40%, #0e2210 100%);
+}
+/* Animated scan lines */
+.bv-scanlines {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px);
+  pointer-events: none;
+}
+.bv-content {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0; width: 100%; padding: 0 24px;
+}
+/* Key frame panels */
+.bv-keyframe {
+  width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  transition: opacity 0.6s ease;
+}
+.bv-brand-logo-large {
+  width: 80px; height: 80px; border-radius: 20px;
+  background: linear-gradient(135deg, #1ab87a, #0e8a5a);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 40px rgba(26,184,122,0.35);
+  margin-bottom: 16px;
+}
+.bv-brand-name {
+  color: #fff; font-size: 32px; font-weight: 900; letter-spacing: 2px;
+  text-shadow: 0 0 30px rgba(26,184,122,0.5);
+}
+.bv-brand-sub {
+  color: rgba(255,255,255,0.5); font-size: 13px; letter-spacing: 3px; margin-top: 4px;
+}
+.bv-claim {
+  color: #fff; font-size: 22px; font-weight: 800; text-align: center; line-height: 1.4;
+  margin-top: 24px;
+}
+.bv-claim-accent { color: #1ab87a; }
+.bv-facts {
+  display: flex; flex-direction: column; gap: 12px; width: 100%; margin-top: 20px;
+}
+.bv-fact-item {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(26,184,122,0.2);
+  border-radius: 14px; padding: 12px 16px;
+}
+.bv-fact-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: rgba(26,184,122,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.bv-fact-body {}
+.bv-fact-title { color: #fff; font-size: 14px; font-weight: 700; }
+.bv-fact-desc { color: rgba(255,255,255,0.45); font-size: 11px; margin-top: 2px; }
+
+/* Progress & controls */
+.bv-bottom {
+  flex-shrink: 0; background: #000; padding: 0 0 0;
+}
+.bv-time-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 16px 4px;
+}
+.bv-time { color: rgba(255,255,255,0.45); font-size: 11px; font-family: monospace; }
+.bv-skip-btn {
+  color: rgba(255,255,255,0.5); font-size: 11px; font-weight: 600;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 6px; padding: 3px 10px; cursor: pointer;
+  font-family: 'Noto Sans SC', sans-serif; letter-spacing: 0.5px;
+  transition: all 0.2s;
+}
+.bv-skip-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+.bv-skip-btn.ready {
+  background: rgba(232,80,26,0.15); border-color: rgba(232,80,26,0.3);
+  color: #e8501a;
+}
+.bv-progress-bar { width: 100%; height: 3px; background: rgba(255,255,255,0.12); }
+.bv-progress-fill {
+  height: 100%; background: linear-gradient(90deg, #1ab87a, #5dd4a4);
+  position: relative; transition: none;
+}
+.bv-progress-fill::after {
+  content: ''; position: absolute; right: -5px; top: 50%; transform: translateY(-50%);
+  width: 10px; height: 10px; background: #fff; border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(26,184,122,0.5);
+}
+.bv-controls {
+  display: flex; align-items: center; gap: 16px; padding: 10px 16px 18px;
+}
+.bv-ctrl-btn {
+  color: rgba(255,255,255,0.7); cursor: pointer;
+  display: flex; align-items: center;
+}
+.bv-ctrl-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.bv-ad-tag {
+  margin-left: auto;
+  background: rgba(232,80,26,0.15); border: 1px solid rgba(232,80,26,0.3);
+  color: #e8501a; font-size: 10px; font-weight: 700;
+  padding: 3px 9px; border-radius: 5px; letter-spacing: 1px;
+}
+.bv-vol { color: rgba(255,255,255,0.45); font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="page-bg"></div>
+<div class="page-label">ADPLAY · 腾讯视频广告游戏化 · 移动端演示</div>
+<div id="root"></div>
+<div class="flow-indicator" id="flow-dots"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ── Quiz Data (15题，以纯甄品牌宣传为核心) ──
+const QUIZ_QUESTIONS = [
+  {
+    q: <span><span className="brand-highlight">纯甄</span>酸奶最核心的健康卖点是什么？</span>,
+    options: ["0糖0脂配方", "活性乳酸菌", "高钙强化", "植物蛋白"],
+    correct: 1,
+    feedback: "纯甄以「活性乳酸菌」为核心卖点，每杯含丰富活菌，直达肠道，帮助维持肠道菌群平衡，是每天健康的好选择。",
+  },
+  {
+    q: <span>《繁花》中玲子深夜在和平饭店等宝总。如果用<span className="brand-highlight">纯甄</span>做招牌甜品，最配的搭档是？</span>,
+    options: ["抹茶冰淇淋", "桂花藕粉冻", "榴莲千层酥", "芝士蛋糕"],
+    correct: 1,
+    feedback: "桂花藕粉是最具老上海韵味的食材。纯甄酸奶与桂花蜜的香甜相融，既清新又有层次感，正是玲子式优雅的体现。",
+  },
+  {
+    q: <span>纯甄的品牌名称「纯甄」寓意是什么？</span>,
+    options: ["纯净·甄选", "纯真·甄贵", "纯粹·甄实", "纯良·甄香"],
+    correct: 0,
+    feedback: "「纯甄」取义「纯净甄选」，代表对每一滴牛奶的严苛筛选标准。品牌坚持100%生牛乳，不添加防腐剂，只呈现最纯粹的乳香。",
+  },
+  {
+    q: <span>宝总说：上海人的品位，在细节里。<span className="brand-highlight">纯甄</span>酸奶坚持用什么原料保证品质？</span>,
+    options: ["进口脱脂奶粉", "100%生牛乳", "植物蛋白基底", "浓缩奶酪"],
+    correct: 1,
+    feedback: "纯甄坚持使用100%优质生牛乳，不还原、不勺掺，每一杯都经过严格的冷链运输，将牛奶最新鲜的营养完整锁住。",
+  },
+  {
+    q: <span>《繁花》中汪小姐追求品质生活。纯甄哪款产品最适合追求精致早餐的都市女性？</span>,
+    options: ["纯甄小蛮腰", "纯甄原味酸奶", "纯甄燕麦酸奶", "纯甄高蛋白款"],
+    correct: 2,
+    feedback: "纯甄燕麦酸奶将优质燕麦与活性乳酸菌结合，膳食纤维+益生菌双重呵护，是忙碌都市人精致早餐的理想选择。",
+  },
+  {
+    q: <span>纯甄酸奶储存需要注意什么？</span>,
+    options: ["常温保存即可", "需冷藏2-6°C", "冷冻后更美味", "避光阴凉处"],
+    correct: 1,
+    feedback: "纯甄活性乳酸菌酸奶需全程冷藏于2-6°C，这是保持活菌活性和产品新鲜口感的关键。开封后请尽快食用。",
+  },
+  {
+    q: <span>《繁花》里上海1990年代的繁华让人着迷。纯甄为致敬这段历史推出了什么限定系列？</span>,
+    options: ["石库门系列", "外滩夜景系列", "弄堂烟火系列", "霓虹上海系列"],
+    correct: 2,
+    feedback: "「弄堂烟火」系列以老上海弄堂生活为主题，将石库门、晾衣竿、小吃摊等市井元素融入包装，唤起城市温情记忆。",
+  },
+  {
+    q: <span>纯甄每日建议饮用量是多少，才能有效补充益生菌？</span>,
+    options: ["每天1杯(100g)", "每天1-2杯(200-400g)", "每天3杯以上", "每周2-3杯即可"],
+    correct: 1,
+    feedback: "营养专家建议每天摄入200-400g酸奶，可分1-2次食用。纯甄活性乳酸菌在此摄入量下能有效补充肠道益生菌群。",
+  },
+  {
+    q: <span>宝总最懂生意之道：好产品要让人记住。纯甄的广告语是哪一句？</span>,
+    options: ["每天一杯，活力满满", "甄选好奶，纯粹好味", "自然纯粹，活菌相随", "健康每天，从纯开始"],
+    correct: 2,
+    feedback: "「自然纯粹，活菌相随」是纯甄的核心品牌主张，强调天然原料与活性益生菌的完美结合，传递健康生活理念。",
+  },
+  {
+    q: <span>《繁花》中阿宝从学徒到商界大佬。纯甄品牌属于哪家公司？</span>,
+    options: ["伊利股份", "蒙牛乳业", "光明乳业", "三元食品"],
+    correct: 1,
+    feedback: "纯甄是蒙牛乳业旗下的高端酸奶品牌，依托蒙牛强大的奶源基地和生产工艺，打造每一杯高品质酸奶。",
+  },
+  {
+    q: <span>汪小姐工作压力大，肠胃不适。<span className="brand-highlight">纯甄</span>酸奶中的活性乳酸菌主要有什么功效？</span>,
+    options: ["增强免疫力", "促进肠胃蠕动+改善消化", "美白淡斑", "补充胶原蛋白"],
+    correct: 1,
+    feedback: "纯甄活性乳酸菌能有效促进肠道蠕动，改善消化功能，缓解腹胀不适，让肠道菌群保持活跃平衡，吃嘛嘛香。",
+  },
+  {
+    q: <span>《繁花》在上海取景，弄堂文化令人动容。纯甄哪款产品最具上海本地特色？</span>,
+    options: ["纯甄桂花口味", "纯甄草莓口味", "纯甄芒果口味", "纯甄蓝莓口味"],
+    correct: 0,
+    feedback: "纯甄桂花口味以江南特有的金桂为灵感，桂花的清甜与酸奶的醇厚相得益彰，是最具上海风雅气质的口味选择。",
+  },
+  {
+    q: <span>玲子说：做生意要用心。纯甄对牛奶原料的把控体现在哪里？</span>,
+    options: ["进口奶源，价格昂贵", "牧场直供，24小时内加工", "添加天然香精增香", "超高温灭菌延长保质期"],
+    correct: 1,
+    feedback: "纯甄坚持「牧场直供24小时内加工」，从挤奶到入库全程冷链，最大程度保留牛奶的天然营养和新鲜口感。",
+  },
+  {
+    q: <span>追完《繁花》想要奖励自己，<span className="brand-highlight">纯甄</span>酸奶最适合搭配哪种吃法？</span>,
+    options: ["加热后更营养", "冷藏直接饮用", "冷冻成冰沙", "加入咖啡饮用"],
+    correct: 1,
+    feedback: "纯甄酸奶建议冷藏后直接饮用，温度在6-10°C时口感最佳，活性乳酸菌活力最强。加热会破坏活菌活性，降低营养价值。",
+  },
+  {
+    q: <span>《繁花》结局令人回味。如果你是宝总，会选择哪款纯甄送给重要的商业伙伴？</span>,
+    options: ["纯甄原味200ml", "纯甄礼盒装（6瓶装）", "纯甄大桶装1kg", "纯甄单瓶装买一送一"],
+    correct: 1,
+    feedback: "纯甄礼盒装精选6瓶不同口味，包装精致大方，既展现诚意又传递健康关怀，是商务馈赠的上选，彰显宝总式品位。",
+  },
+];
+
+// ── Story Game Data ──
+const STORY_CHAPTERS = [
+  {
+    id: 1,
+    title: "深夜，和平饭店",
+    sceneDesc: "1993年深夜·和平饭店·宝总包厢",
+    sceneBg: ["#0d0820","#1a0e2e"],
+    sceneEmoji: "🏮",
+    narrative: "宝总谈完一桩大生意，独坐包厢。玲子端来一杯热茶，问他：「阿宝，你这么拼命，身体扛得住？」宝总沉默片刻，桌上放着一杯白色的东西……",
+    brandInsert: { name: "纯甄活性乳酸菌酸奶", tagline: "忙碌之余，给肠胃一份关怀", icon: "🥛" },
+    choices: [
+      {
+        icon: "🥛", title: "拿起那杯纯甄酸奶，一饮而尽",
+        desc: "「这是玲子特地让人备的，说对肠胃好。」",
+        isBrand: true, tag: "纯甄推荐",
+        result: {
+          title: "宝总放下了杯子，微微点头",
+          text: "「活菌……」他看了看瓶身，「玲子有心了。」此后宝总每次谈完大生意，都会让助理备一瓶<span class='brand-highlight'>纯甄</span>。他说：生意再大，也要顾好身体。活性乳酸菌，一天一杯，肠胃好，头脑才清醒。",
+        }
+      },
+      {
+        icon: "🍵", title: "让玲子再沏一壶龙井",
+        desc: "「喝茶清醒，明天还有硬仗要打。」",
+        isBrand: false,
+        result: {
+          title: "宝总喝完茶，神色凝重",
+          text: "茶喝了一壶又一壶，却始终睡不着。玲子叹了口气，悄悄在他包里放了一瓶<span class='brand-highlight'>纯甄</span>酸奶：「拼命可以，但别不顾自己。活性乳酸菌，照顾肠胃，才能走得更远。」",
+        }
+      },
+      {
+        icon: "🥃", title: "倒一杯洋酒，庆祝今晚的成功",
+        desc: "「好事值得好好庆祝。」",
+        isBrand: false,
+        result: {
+          title: "酒入愁肠，夜色更深",
+          text: "洋酒入喉，宝总却高兴不起来。第二天他肠胃不适，误了一个重要约会。后来他改变习惯：谈完生意不喝酒，改喝一瓶冷藏的<span class='brand-highlight'>纯甄</span>——「活性乳酸菌，健康才是真正的本钱。」",
+        }
+      },
+    ]
+  },
+  {
+    id: 2,
+    title: "汪小姐的清晨",
+    sceneDesc: "清晨·外滩·汪小姐公寓",
+    sceneBg: ["#1a1208","#2a1e08"],
+    sceneEmoji: "🌅",
+    narrative: "汪小姐因项目压力连续熬夜，清晨五点就被闹钟叫醒。她站在窗边望着外滩的晨光，打开冰箱，里面整整齐齐排着三样东西……她要选哪个开启今天？",
+    brandInsert: { name: "纯甄燕麦酸奶", tagline: "活菌+燕麦，精致早餐的理想搭档", icon: "🌾" },
+    choices: [
+      {
+        icon: "🌾", title: "拿出纯甄燕麦酸奶",
+        desc: "「燕麦+活菌，忙碌一天从这里开始。」",
+        isBrand: true, tag: "纯甄推荐",
+        result: {
+          title: "汪小姐慢慢喝完，神情舒展",
+          text: "燕麦的饱腹感配上<span class='brand-highlight'>纯甄</span>活性乳酸菌的清爽，汪小姐感到今天有底气面对一切。她在日记里写：「再忙，也要给自己一瓶好酸奶。膳食纤维+活菌，肠胃好，状态好，工作才能好。」",
+        }
+      },
+      {
+        icon: "☕", title: "冲一杯浓缩咖啡",
+        desc: "「提神最快，工作先行。」",
+        isBrand: false,
+        result: {
+          title: "咖啡下肚，胃里一阵翻涌",
+          text: "空腹咖啡让汪小姐胃部隐隐作痛，上午会议全程难受。下午她忍不住和同事抱怨，同事递给她一瓶<span class='brand-highlight'>纯甄</span>燕麦酸奶：「空腹别喝咖啡，活性乳酸菌修复肠胃，下次先喝这个。」",
+        }
+      },
+      {
+        icon: "🍞", title: "吃一片白吐司凑合",
+        desc: "「省时间，随便对付一下。」",
+        isBrand: false,
+        result: {
+          title: "吐司入胃，没撑过两小时就饿了",
+          text: "上午十点汪小姐肚子开始咕咕叫，注意力全散了。宝总发现她状态不对，打趣道：「上海女人也不好好吃早饭？」他从抽屉拿出一瓶<span class='brand-highlight'>纯甄</span>：「活性乳酸菌+燕麦，五分钟搞定精致早餐。」",
+        }
+      },
+    ]
+  },
+  {
+    id: 3,
+    title: "玲子的礼物",
+    sceneDesc: "傍晚·玲子餐厅·后厨",
+    sceneBg: ["#0a1a10","#0e2a18"],
+    sceneEmoji: "🌿",
+    narrative: "玲子餐厅即将迎来周年庆。她想给每位老顾客准备一份有心意的礼物，既要体现上海品位，又要实用。供应商送来了三种选择……",
+    brandInsert: { name: "纯甄礼盒装（6瓶）", tagline: "精致包装，健康相赠，传递真心", icon: "🎁" },
+    choices: [
+      {
+        icon: "🎁", title: "选择纯甄礼盒装（6瓶装）",
+        desc: "「精致包装，六种口味，有心有意。」",
+        isBrand: true, tag: "纯甄推荐",
+        result: {
+          title: "顾客收到礼物，纷纷称赞玲子的用心",
+          text: "六瓶不同口味的<span class='brand-highlight'>纯甄</span>酸奶，装在印有上海弄堂图案的礼盒里，既好看又实用。顾客们纷纷拍照发圈：「玲子餐厅的礼物，活性乳酸菌酸奶，这才是真正懂生活的礼物！」",
+        }
+      },
+      {
+        icon: "🌸", title: "订一束精美干花",
+        desc: "「花好看，有格调。」",
+        isBrand: false,
+        result: {
+          title: "花很美，却一周后就枯萎了",
+          text: "顾客收到干花时虽然开心，但一周后便蔫了。老顾客王太太悄悄告诉玲子：「下次送<span class='brand-highlight'>纯甄</span>吧，活性乳酸菌，喝了对身体好，而且礼盒很精致——这才是真正的心意，用得上、记得住。」",
+        }
+      },
+      {
+        icon: "🍫", title: "准备高档进口巧克力",
+        desc: "「洋气，人人爱吃甜的。」",
+        isBrand: false,
+        result: {
+          title: "巧克力好吃，但几位顾客婉拒了",
+          text: "几位注重健康的老顾客笑着说不敢吃太甜。玲子这才意识到，送礼要懂对方。阿宝出主意：「换<span class='brand-highlight'>纯甄</span>礼盒——活性乳酸菌、上海弄堂包装，既健康又有腔调，老中青都喜欢。」",
+        }
+      },
+    ]
+  },
+];
+
+const REDEEM_ITEMS = [
+  { icon: "🎬", name: "解锁《繁花》第26集", desc: "有效期7天，仅限本账号", cost: 60, type: "vip" },
+  { icon: "🚀", name: "超前点播 第27集", desc: "VIP专享 · 仅限7天观看", cost: 80, type: "advance" },
+  { icon: "🥛", name: "纯甄酸奶 满减券 ¥10", desc: "满¥49可用，有效期15天", cost: 20, type: "coupon" },
+  { icon: "🌸", name: "《繁花》主题皮肤", desc: "播放器专属装扮", cost: 30, type: "skin" },
+  { icon: "⭐", name: "为《繁花》助力热度", desc: "提升剧集推荐权重", cost: 10, type: "boost" },
+];
+
+// ── Status Bar ──
+function StatusBar({ dark = false }) {
+  const c = dark ? '#fff' : '#1a1a1a';
+  return (
+    <div className="status-bar" style={dark ? {background:'transparent'} : {}}>
+      <span className="time" style={{color: c}}>9:41</span>
+      <div className="icons" style={{fill: c}}>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill={c}>
+          <rect x="0" y="3" width="3" height="9" rx="1" opacity="0.4"/>
+          <rect x="4.5" y="2" width="3" height="10" rx="1" opacity="0.6"/>
+          <rect x="9" y="0.5" width="3" height="11.5" rx="1" opacity="0.8"/>
+          <rect x="13.5" y="0" width="2.5" height="12" rx="1"/>
+        </svg>
+        <svg width="15" height="12" viewBox="0 0 15 12" fill={c}>
+          <path d="M7.5 2C9.5 2 11.3 2.8 12.6 4.1L14 2.7C12.3 1 10 0 7.5 0S2.7 1 1 2.7L2.4 4.1C3.7 2.8 5.5 2 7.5 2Z" opacity="0.4"/>
+          <path d="M7.5 4.5c1.3 0 2.5.5 3.4 1.4L12.3 4.5C11 3.3 9.3 2.5 7.5 2.5S4 3.3 2.7 4.5L4.1 5.9C5 5 6.2 4.5 7.5 4.5Z" opacity="0.7"/>
+          <path d="M7.5 7c.7 0 1.4.3 1.9.8L11 6.3C10.1 5.5 8.9 5 7.5 5S4.9 5.5 4 6.3L5.6 7.8C6.1 7.3 6.8 7 7.5 7Z"/>
+          <circle cx="7.5" cy="10" r="1.5"/>
+        </svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+          <rect x="0" y="1" width="21" height="10" rx="2.5" stroke={c} strokeWidth="1"/>
+          <rect x="1.5" y="2.5" width="16" height="7" rx="1.5" fill={c}/>
+          <path d="M22.5 4v4c.8-.4 1.3-1.1 1.3-2s-.5-1.6-1.3-2Z" fill={c} opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// ── SVG Icons ──
+function IconQA() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <circle cx="13" cy="10" r="7" stroke="#7c4dff" strokeWidth="2"/>
+      <path d="M10.5 8.5C10.5 7.1 11.6 6 13 6s2.5 1.1 2.5 2.5c0 1.2-.8 2-1.8 2.5-.4.2-.7.6-.7 1V13" stroke="#7c4dff" strokeWidth="1.8" strokeLinecap="round"/>
+      <circle cx="13" cy="15.5" r="1" fill="#7c4dff"/>
+      <path d="M7 20h12" stroke="#7c4dff" strokeWidth="1.8" strokeLinecap="round"/>
+      <path d="M9 23h8" stroke="#7c4dff" strokeWidth="1.5" strokeLinecap="round" opacity="0.4"/>
+    </svg>
+  );
+}
+function IconSim() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <path d="M4 20C4 14 8 8 13 6c5 2 9 8 9 14" stroke="#1ab87a" strokeWidth="2" strokeLinecap="round"/>
+      <path d="M8 20c0-3 2.2-6 5-7 2.8 1 5 4 5 7" stroke="#1ab87a" strokeWidth="1.8" strokeLinecap="round" opacity="0.6"/>
+      <circle cx="13" cy="20" r="2" fill="#1ab87a"/>
+      <path d="M13 13v5" stroke="#1ab87a" strokeWidth="1.8" strokeLinecap="round"/>
+    </svg>
+  );
+}
+function IconStory() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="4" y="5" width="18" height="16" rx="3" stroke="#e8501a" strokeWidth="2"/>
+      <path d="M8 10h10M8 14h7" stroke="#e8501a" strokeWidth="1.8" strokeLinecap="round"/>
+      <circle cx="19" cy="19" r="4" fill="#e8501a"/>
+      <path d="M17.5 19l1 1 2-2" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+function IconPlay({ size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="white">
+      <path d="M5 3L17 10L5 17V3Z"/>
+    </svg>
+  );
+}
+function IconPause({ size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="white">
+      <rect x="4" y="3" width="4" height="14" rx="1.5"/>
+      <rect x="12" y="3" width="4" height="14" rx="1.5"/>
+    </svg>
+  );
+}
+function IconNext({ size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="white">
+      <path d="M4 4l9 6-9 6V4Z" opacity="0.7"/>
+      <rect x="15" y="4" width="2.5" height="12" rx="1" fill="white"/>
+    </svg>
+  );
+}
+function IconBack() {
+  return (
+    <svg width="9" height="15" viewBox="0 0 9 15" fill="none">
+      <path d="M8 1L2 7.5L8 14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+function IconLock({ size = 11 }) {
+  return (
+    <svg width={size} height={size+2} viewBox="0 0 11 13" fill="currentColor">
+      <rect x="2" y="5.5" width="7" height="7" rx="1.5"/>
+      <path d="M3.5 5.5V4C3.5 2.6 4.3 1.5 5.5 1.5S7.5 2.6 7.5 4v1.5" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+// ── Pure Zhen brand logo (SVG) ──
+function PureZhenLogo({ size = 36 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+      <rect width="36" height="36" rx="10" fill="url(#pzGrad)"/>
+      <defs>
+        <linearGradient id="pzGrad" x1="0" y1="0" x2="36" y2="36">
+          <stop offset="0%" stopColor="#e8f8f0"/>
+          <stop offset="100%" stopColor="#c5eedd"/>
+        </linearGradient>
+      </defs>
+      {/* Stylized milk drop */}
+      <ellipse cx="18" cy="20" rx="8" ry="9" fill="#1ab87a" opacity="0.85"/>
+      <ellipse cx="18" cy="11" rx="4" ry="5" fill="#1ab87a"/>
+      <ellipse cx="18" cy="18" rx="4" ry="4.5" fill="white" opacity="0.35"/>
+      <text x="18" y="32" textAnchor="middle" fontSize="5.5" fontWeight="700" fill="#0a7a50" fontFamily="sans-serif">纯甄</text>
+    </svg>
+  );
+}
+
+// ══════════════════════════════════════════
+// SCENE 1: Video Player
+// ══════════════════════════════════════════
+function VideoScene({ onNext }) {
+  const [phase, setPhase] = useState('playing'); // 'playing' | 'ending' | 'end'
+  const [progress, setProgress] = useState(68);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [timeLeft, setTimeLeft] = useState(null);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (phase !== 'playing' || !isPlaying) return;
+    const startPct = progress;
+    const duration = 5000; // 5 seconds
+    const startTime = Date.now();
+    const totalRemainSec = Math.round((100 - startPct) / 100 * 44 * 60);
+
+    timerRef.current = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const t = Math.min(elapsed / duration, 1);
+      const pct = startPct + t * (100 - startPct);
+      const remaining = Math.max(0, Math.round(totalRemainSec * (1 - t)));
+      setProgress(pct);
+      setTimeLeft(remaining);
+      if (t >= 1) {
+        clearInterval(timerRef.current);
+        setIsPlaying(false);
+        setPhase('ending');
+        setTimeout(() => setPhase('end'), 900);
+      }
+    }, 40);
+    return () => clearInterval(timerRef.current);
+  }, [phase, isPlaying]);
+
+  function togglePlay() { setIsPlaying(p => !p); }
+
+  function fmt(sec) {
+    if (sec === null) return '--:--';
+    return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  }
+
+  const curSec = Math.round((progress / 100) * 44 * 60);
+
+  return (
+    <div className="video-scene">
+      {/* Thumbnail */}
+      <div className="video-thumbnail">
+        <div style={{
+          position:'absolute',inset:0,
+          background:'linear-gradient(160deg,#080618 0%,#180d2e 45%,#0a1020 100%)',
+          display:'flex',alignItems:'center',justifyContent:'center',
+          flexDirection:'column', gap:5,
+        }}>
+          {[...Array(5)].map((_,i)=>(
+            <div key={i} style={{position:'absolute',left:0,right:0,top:`${18+i*14}%`,height:'1px',background:`rgba(255,255,255,${0.02+i*0.008})`}}/>
+          ))}
+          <div style={{fontSize:9,color:'rgba(255,255,255,0.22)',letterSpacing:3,textTransform:'uppercase',whiteSpace:'nowrap'}}>TENCENT VIDEO</div>
+          <div style={{fontSize:30,color:'rgba(255,255,255,0.92)',fontWeight:900,letterSpacing:10,whiteSpace:'nowrap'}}>繁　花</div>
+          <div style={{fontSize:10,color:'rgba(255,255,255,0.28)',letterSpacing:2,whiteSpace:'nowrap'}}>BLOSSOMS · SHANGHAI</div>
+          {/* Silhouettes */}
+          <div style={{position:'absolute',bottom:0,left:0,right:0,height:70,
+            background:'linear-gradient(transparent,rgba(0,0,0,0.65))',
+            display:'flex',alignItems:'flex-end',justifyContent:'center',gap:28,padding:'0 0 6px'}}>
+            {['宝总','玲子','汪小姐'].map((n,i)=>(
+              <div key={i} style={{textAlign:'center'}}>
+                <div style={{width:24,height:40,background:`rgba(255,255,255,${0.07+i*0.03})`,borderRadius:'50% 50% 0 0',margin:'0 auto 2px',border:'1px solid rgba(255,255,255,0.08)'}}/>
+                <div style={{fontSize:8,color:'rgba(255,255,255,0.25)'}}>{n}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        {phase === 'playing' && !isPlaying && (
+          <div onClick={togglePlay} style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',background:'rgba(0,0,0,0.25)'}}>
+            <div style={{width:52,height:52,borderRadius:'50%',background:'rgba(255,255,255,0.18)',backdropFilter:'blur(6px)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <IconPlay size={20}/>
+            </div>
+          </div>
+        )}
+        {phase === 'playing' && isPlaying && (
+          <div onClick={togglePlay} style={{position:'absolute',inset:0,cursor:'pointer'}}/>
+        )}
+        {phase === 'ending' && (
+          <div style={{position:'absolute',inset:0,background:'rgba(255,255,255,0.05)',display:'flex',alignItems:'center',justifyContent:'center',animation:'fadeOut 0.9s ease forwards'}}>
+            <div style={{color:'rgba(255,255,255,0.4)',fontSize:13,letterSpacing:6}}>END</div>
+          </div>
+        )}
+        <div className="episode-badge">第25集 · {phase==='end'?'完结':isPlaying?'播放中':'已暂停'}</div>
+      </div>
+
+      {/* Progress */}
+      <div className="video-progress-bar">
+        <div className="video-progress-fill" style={{width:`${progress}%`,transition:phase==='playing'?'none':'width 0.3s'}}/>
+      </div>
+
+      {/* Controls */}
+      <div className="video-controls">
+        <div className="vc-left">
+          <div className="vc-btn" onClick={togglePlay}>
+            {isPlaying && phase==='playing' ? <IconPause/> : <IconPlay/>}
+          </div>
+          <div className="vc-btn"><IconNext/></div>
+          <span className="vc-time" style={{whiteSpace:'nowrap'}}>{fmt(curSec)} / 44:22</span>
+        </div>
+        <div className="vc-right">
+          <div className="vc-btn" style={{fontSize:10,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:0.5}}>倍速</div>
+          <div className="vc-btn" style={{fontSize:10,fontWeight:700,color:'rgba(255,255,255,0.5)'}}>HD</div>
+        </div>
+      </div>
+
+      {/* End overlay */}
+      {(phase === 'end' || phase === 'ending') && (
+        <div className="episode-end-overlay" style={{
+          opacity: phase === 'ending' ? 0 : 1,
+          transition: 'opacity 0.3s ease',
+          overflowY: 'auto',
+          flex: '1 1 0',
+          minHeight: 0,
+        }}>
+          <div>
+            <div className="end-title">本集结束</div>
+            <div className="end-ep-name">《繁花》第 25 集</div>
+            <div className="end-ep-sub">宝总、玲子、汪小姐的命运就此转折…</div>
+          </div>
+          <div className="next-ep-card">
+            <div className="next-ep-thumb">
+              <svg width="22" height="26" viewBox="0 0 22 26" fill="none">
+                <rect x="2" y="10" width="18" height="16" rx="3" fill="#c8bfee"/>
+                <path d="M6 10V7C6 4.2 8.2 2 11 2s5 2.2 5 5v3" stroke="#9c8de0" strokeWidth="2.2" fill="none" strokeLinecap="round"/>
+                <circle cx="11" cy="18" r="2.5" fill="#7c4dff" opacity="0.6"/>
+              </svg>
+            </div>
+            <div className="next-ep-info">
+              <div className="next-ep-label">下一集</div>
+              <div className="next-ep-name">第 26 集（VIP 专享）</div>
+              <div className="next-ep-lock"><IconLock/> 需开通 VIP 或解锁</div>
+            </div>
+          </div>
+          <div className="adplay-trigger" onClick={onNext}>
+            <div className="trigger-tag">
+              <svg width="9" height="9" viewBox="0 0 9 9" fill="currentColor"><polygon points="2,1 8,4.5 2,8"/></svg>
+              AD PLAY · 限时
+            </div>
+            <div className="trigger-headline">纯甄邀您玩游戏，免费解锁下一集！</div>
+            <div className="trigger-sub">完成 15 道品牌问答 · 获得 60 枚奖励币 · 马上看第 26 集</div>
+            <button className="trigger-cta">
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="currentColor"><polygon points="3,2 13,7.5 3,13"/></svg>
+              开始游戏 · 约10分钟
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Playing state hint — only while video is running */}
+      {phase === 'playing' && (
+        <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:10,padding:'16px 24px 24px',background:'#000'}}>
+          <div style={{color:'rgba(255,255,255,0.22)',fontSize:10,letterSpacing:2,textTransform:'uppercase'}}>正在播放</div>
+          <div style={{color:'rgba(255,255,255,0.82)',fontSize:18,fontWeight:800,whiteSpace:'nowrap'}}>《繁花》第 25 集</div>
+          <div style={{display:'flex',alignItems:'center',gap:8,color:'rgba(255,255,255,0.38)',fontSize:12,whiteSpace:'nowrap'}}>
+            {isPlaying && <div style={{width:7,height:7,borderRadius:'50%',background:'#e8501a',flexShrink:0,animation:'blink 1s ease-in-out infinite'}}/>}
+            {isPlaying ? `剩余 ${timeLeft!==null?fmt(timeLeft):'--:--'} · 快进演示中` : '已暂停 · 点击画面继续'}
+          </div>
+          <div style={{
+            marginTop:4,background:'rgba(232,80,26,0.1)',border:'1px solid rgba(232,80,26,0.2)',
+            borderRadius:20,padding:'5px 16px',color:'rgba(232,80,26,0.7)',fontSize:11,whiteSpace:'nowrap',
+          }}>集末自动触发 AdPlay 解锁入口</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════
+// SCENE 2: AdPlay Home
+// ══════════════════════════════════════════
+function AdplayHome({ coins, onSelectGame, onRedeem, onBack }) {
+  return (
+    <div className="adplay-scene">
+      <div className="adplay-header">
+        <div className="adplay-logo">
+          <div className="back-btn" onClick={onBack} style={{marginRight:6}}>
+            <IconBack/>
+          </div>
+          <div className="logo-icon">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <polygon points="4,2 14,9 4,16" fill="white" opacity="0.9"/>
+              <rect x="14" y="2" width="2.5" height="14" rx="1.2" fill="white" opacity="0.6"/>
+            </svg>
+          </div>
+          <div className="logo-text">Ad<span>Play</span></div>
+        </div>
+        <div className="coin-badge" onClick={onRedeem}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="7" fill="#f5a623" opacity="0.9"/>
+            <circle cx="8" cy="8" r="5" fill="#e8501a" opacity="0.3"/>
+            <text x="8" y="11.5" textAnchor="middle" fontSize="7" fontWeight="800" fill="white" fontFamily="sans-serif">¥</text>
+          </svg>
+          <span className="coin-count">{coins}</span>
+          <span className="coin-label">枚 · 去兑换</span>
+        </div>
+      </div>
+
+      <div className="context-strip">
+        <div className="context-dot"/>
+        <div className="context-text">当前追剧：<strong>《繁花》</strong> · AI 已为你定制专属游戏</div>
+      </div>
+
+      <div className="daily-progress">
+        <div className="daily-header">
+          <span className="daily-title">今日任务进度</span>
+          <span className="daily-reset">00:08:34 重置</span>
+        </div>
+        <div className="progress-track">
+          <div className="progress-fill" style={{width:`${Math.min(coins,100)}%`}}/>
+        </div>
+        <div className="progress-label">
+          <span>{coins}/100 枚今日上限</span>
+          <span>已参与 {coins > 0 ? 1 : 0} 次</span>
+        </div>
+      </div>
+
+      <div className="section-label">选择游戏类型</div>
+
+      <div className="game-cards-scroll">
+        {/* QA */}
+        <div className="game-card qa" onClick={() => onSelectGame('qa')}>
+          <div className="game-card-inner">
+            <div className="game-card-icon icon-qa"><IconQA/></div>
+            <div className="game-card-body">
+              <div className="game-card-name">趣味知识问答</div>
+              <div className="game-card-desc">15 道品牌题 · AI 自动生成 · 深度了解纯甄</div>
+              <div className="game-card-meta">
+                <span className="meta-pill time">⏱ ~10分钟</span>
+                <span className="meta-pill reward">🪙 +60 枚</span>
+                <span className="meta-pill brand">纯甄</span>
+              </div>
+            </div>
+          </div>
+          <div className="game-card-arrow">›</div>
+        </div>
+
+        {/* Sim */}
+        <div className="game-card sim" style={{opacity:0.7}}>
+          <div className="game-card-inner">
+            <div className="game-card-icon icon-sim"><IconSim/></div>
+            <div className="game-card-body">
+              <div className="game-card-name">工艺模拟体验</div>
+              <div className="game-card-desc">沉浸式品牌工艺探索 · 剧情包装</div>
+              <div className="game-card-meta">
+                <span className="meta-pill time">⏱ ~8分钟</span>
+                <span className="meta-pill reward">🪙 +80 枚</span>
+                <span className="meta-pill brand">云南茶品牌</span>
+              </div>
+            </div>
+          </div>
+          <div style={{position:'absolute',top:12,right:12,background:'#e6f9f2',color:'#1ab87a',fontSize:10,padding:'2px 8px',borderRadius:10,fontWeight:700,border:'1px solid rgba(26,184,122,0.2)'}}>即将上线</div>
+        </div>
+
+        {/* Story */}
+        <div className="game-card story" onClick={() => onSelectGame('story')}>
+          <div className="game-card-inner">
+            <div className="game-card-icon icon-story"><IconStory/></div>
+            <div className="game-card-body">
+              <div className="game-card-name">剧情二创选择</div>
+              <div className="game-card-desc">AI 生成平行宇宙剧情 · 解锁品牌定制短片</div>
+              <div className="game-card-meta">
+                <span className="meta-pill time">⏱ ~10分钟</span>
+                <span className="meta-pill reward">🪙 +100 枚</span>
+                <span className="meta-pill brand">纯甄</span>
+              </div>
+            </div>
+          </div>
+          <div className="game-card-arrow">›</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════
+// SCENE: Brand Video (纯甄品牌视频介绍)
+// ══════════════════════════════════════════
+const BRAND_VIDEO_FRAMES = [
+  {
+    from: 0, to: 18,
+    render: () => (
+      <div className="bv-keyframe" style={{textAlign:'center'}}>
+        <div className="bv-brand-logo-large">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <ellipse cx="24" cy="30" rx="12" ry="13" fill="white" opacity="0.9"/>
+            <ellipse cx="24" cy="16" rx="7" ry="8" fill="white" opacity="0.9"/>
+            <ellipse cx="24" cy="27" rx="7" ry="7" fill="#1ab87a" opacity="0.5"/>
+          </svg>
+        </div>
+        <div className="bv-brand-name">纯 甄</div>
+        <div className="bv-brand-sub">PURE · SELECTED</div>
+        <div className="bv-claim" style={{marginTop:28,fontSize:19}}>
+          <span className="bv-claim-accent">自然纯粹</span>，活菌相随
+        </div>
+        <div style={{color:'rgba(255,255,255,0.35)',fontSize:12,marginTop:10,letterSpacing:1}}>
+          蒙牛旗下高端酸奶品牌
+        </div>
+      </div>
+    )
+  },
+  {
+    from: 18, to: 38,
+    render: () => (
+      <div className="bv-keyframe">
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:10,letterSpacing:2,textAlign:'center',marginBottom:16,textTransform:'uppercase'}}>产品核心卖点</div>
+        <div className="bv-facts">
+          <div className="bv-fact-item">
+            <div className="bv-fact-icon">🥛</div>
+            <div className="bv-fact-body">
+              <div className="bv-fact-title">100% 优质生牛乳</div>
+              <div className="bv-fact-desc">牧场直供 · 24小时内加工 · 全程冷链</div>
+            </div>
+          </div>
+          <div className="bv-fact-item">
+            <div className="bv-fact-icon">🦠</div>
+            <div className="bv-fact-body">
+              <div className="bv-fact-title">活性乳酸菌</div>
+              <div className="bv-fact-desc">每杯含超10亿活菌 · 直达肠道 · 改善消化</div>
+            </div>
+          </div>
+          <div className="bv-fact-item">
+            <div className="bv-fact-icon">🚫</div>
+            <div className="bv-fact-body">
+              <div className="bv-fact-title">0防腐剂 · 0香精</div>
+              <div className="bv-fact-desc">不还原 · 不掺假 · 只有最纯粹的乳香</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  },
+  {
+    from: 38, to: 55,
+    render: () => (
+      <div className="bv-keyframe">
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:10,letterSpacing:2,textAlign:'center',marginBottom:16,textTransform:'uppercase'}}>产品系列</div>
+        <div className="bv-facts">
+          {[
+            {icon:'🌾', name:'纯甄燕麦酸奶', desc:'活菌+膳食纤维 · 精致早餐首选'},
+            {icon:'🌸', name:'纯甄桂花口味', desc:'江南桂花香 · 最具上海风雅'},
+            {icon:'🎁', name:'纯甄礼盒装', desc:'6瓶精选 · 商务馈赠首选'},
+          ].map((p,i) => (
+            <div key={i} className="bv-fact-item">
+              <div className="bv-fact-icon">{p.icon}</div>
+              <div className="bv-fact-body">
+                <div className="bv-fact-title">{p.name}</div>
+                <div className="bv-fact-desc">{p.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  },
+  {
+    from: 55, to: 60,
+    render: () => (
+      <div className="bv-keyframe" style={{textAlign:'center'}}>
+        <div className="bv-brand-logo-large" style={{boxShadow:'0 0 60px rgba(26,184,122,0.5)'}}>
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <ellipse cx="24" cy="30" rx="12" ry="13" fill="white" opacity="0.9"/>
+            <ellipse cx="24" cy="16" rx="7" ry="8" fill="white" opacity="0.9"/>
+            <ellipse cx="24" cy="27" rx="7" ry="7" fill="#1ab87a" opacity="0.5"/>
+          </svg>
+        </div>
+        <div className="bv-brand-name">纯 甄</div>
+        <div className="bv-claim" style={{marginTop:20,fontSize:18}}>
+          每天一杯，<span className="bv-claim-accent">肠胃好</span><br/>生意好，身体好
+        </div>
+        <div style={{
+          marginTop:18, background:'rgba(26,184,122,0.15)',
+          border:'1px solid rgba(26,184,122,0.3)',
+          borderRadius:20, padding:'6px 18px',
+          color:'#5dd4a4', fontSize:12, fontWeight:600, letterSpacing:1,
+          display:'inline-block'
+        }}>即将开始品牌知识问答</div>
+      </div>
+    )
+  },
+];
+
+function BrandVideoScene({ onFinish }) {
+  const TOTAL = 60; // simulated seconds
+  const REAL_DURATION = 8000; // 8s real time
+  const [progress, setProgress] = useState(0); // 0-100
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [canSkip, setCanSkip] = useState(false);
+  const startRef = useRef(null);
+  const rafRef = useRef(null);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    startRef.current = Date.now() - (progress / 100) * REAL_DURATION;
+
+    function tick() {
+      const elapsed = Date.now() - startRef.current;
+      const pct = Math.min((elapsed / REAL_DURATION) * 100, 100);
+      setProgress(pct);
+      if (pct >= 40) setCanSkip(true);
+      if (pct >= 100) {
+        setTimeout(() => onFinish(), 600);
+        return;
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    }
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [isPlaying]);
+
+  const simSec = Math.round((progress / 100) * TOTAL);
+  const remaining = TOTAL - simSec;
+  const frame = BRAND_VIDEO_FRAMES.find(f => simSec >= f.from && simSec < f.to)
+    || BRAND_VIDEO_FRAMES[BRAND_VIDEO_FRAMES.length - 1];
+
+  function fmt(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+  return (
+    <div className="brand-video-scene">
+      {/* Video screen */}
+      <div className="bv-screen">
+        <div className="bv-bg"/>
+        <div className="bv-scanlines"/>
+        <div className="bv-content">
+          {frame.render()}
+        </div>
+        {/* Overlay pause indicator */}
+        {!isPlaying && (
+          <div onClick={() => setIsPlaying(true)} style={{
+            position:'absolute',inset:0,background:'rgba(0,0,0,0.4)',
+            display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',zIndex:10
+          }}>
+            <div style={{width:56,height:56,borderRadius:'50%',background:'rgba(255,255,255,0.2)',backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <svg width="22" height="24" viewBox="0 0 22 24" fill="white"><path d="M3 2L19 12L3 22V2Z"/></svg>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom controls */}
+      <div className="bv-bottom">
+        <div className="bv-time-row">
+          <span className="bv-time">{fmt(simSec)} / {fmt(TOTAL)}</span>
+          <button
+            className={`bv-skip-btn ${canSkip ? 'ready' : ''}`}
+            onClick={() => canSkip && onFinish()}
+            style={{cursor: canSkip ? 'pointer' : 'default'}}
+          >
+            {canSkip ? '跳过 · 开始答题 →' : `${Math.max(0, Math.ceil(40 - simSec))}s 后可跳过`}
+          </button>
+        </div>
+        <div className="bv-progress-bar">
+          <div className="bv-progress-fill" style={{width:`${progress}%`}}/>
+        </div>
+        <div className="bv-controls">
+          <div className="bv-ctrl-btn" onClick={() => setIsPlaying(p => !p)}>
+            {isPlaying
+              ? <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>
+              : <svg viewBox="0 0 24 24"><path d="M5 3L19 12L5 21V3Z"/></svg>
+            }
+          </div>
+          <div className="bv-ctrl-btn">
+            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+          </div>
+          <span className="bv-vol">HD</span>
+          <div className="bv-ad-tag">纯甄 · 广告</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════
+// SCENE 3: Quiz
+// ══════════════════════════════════════════
+function QuizScene({ onComplete, onBack }) {
+  const [qIdx, setQIdx] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [answered, setAnswered] = useState(false);
+  const [coinsEarned, setCoinsEarned] = useState(0);
+  const [animating, setAnimating] = useState(false);
+
+  const q = QUIZ_QUESTIONS[qIdx];
+  const isCorrect = selected === q.correct;
+
+  function handleOption(i) {
+    if (answered) return;
+    setSelected(i);
+    setAnswered(true);
+    if (i === q.correct) setCoinsEarned(c => c + 12);
+  }
+
+  function handleNext() {
+    if (!answered) return;
+    setAnimating(true);
+    setTimeout(() => {
+      if (qIdx < QUIZ_QUESTIONS.length - 1) {
+        setQIdx(i => i + 1);
+        setSelected(null);
+        setAnswered(false);
+        setAnimating(false);
+      } else {
+        onComplete(60);
+      }
+    }, 280);
+  }
+
+  return (
+    <div className="quiz-scene" style={{opacity: animating ? 0.5 : 1, transition:'opacity 0.28s'}}>
+      <div className="quiz-nav">
+        <div className="back-btn" onClick={onBack}><IconBack/></div>
+        <div className="quiz-progress-dots">
+          {QUIZ_QUESTIONS.map((_,i) => (
+            <div key={i} className={`qdot ${i===qIdx?'active':i<qIdx?'done':''}`}/>
+          ))}
+        </div>
+        <div className="quiz-coin-live">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <circle cx="7" cy="7" r="6.5" fill="#f5a623"/>
+            <text x="7" y="10" textAnchor="middle" fontSize="6" fontWeight="800" fill="white" fontFamily="sans-serif">¥</text>
+          </svg>
+          +{coinsEarned}
+        </div>
+      </div>
+
+      <div className="quiz-brand-strip">
+        <div className="brand-logo-placeholder">
+          <PureZhenLogo size={34}/>
+        </div>
+        <div className="brand-info">
+          <div className="brand-name">纯甄 × 《繁花》联名</div>
+          <div className="brand-sub">AI 生成剧情题 · 活性乳酸菌酸奶</div>
+        </div>
+        <div className="ad-label">广告</div>
+      </div>
+
+      <div className="quiz-question-area">
+        <div className="question-number">第 {qIdx+1} 题 / 共 {QUIZ_QUESTIONS.length} 题</div>
+        <div className="question-text">{q.q}</div>
+        <div className="options-list">
+          {q.options.map((opt, i) => {
+            let cls = 'option-btn';
+            if (answered) {
+              if (i === q.correct) cls += ' correct';
+              else if (i === selected) cls += ' wrong';
+            } else if (i === selected) cls += ' selected';
+            return (
+              <button key={i} className={cls} onClick={() => handleOption(i)}>
+                <span className="option-letter">{String.fromCharCode(65+i)}</span>
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+        {answered && (
+          <div className={`answer-feedback ${isCorrect?'':'wrong-feedback'}`}>
+            <span className="feedback-icon">{isCorrect ? '✅' : '💡'}</span>
+            <div className="feedback-text">
+              {isCorrect ? <><strong>答对了！</strong> </> : <><strong>答案是：{q.options[q.correct]}</strong><br/></>}
+              {q.feedback}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="quiz-bottom">
+        <button className={`next-btn ${answered?'active':''}`} disabled={!answered} onClick={handleNext}>
+          {qIdx < QUIZ_QUESTIONS.length-1 ? '下一题' : '完成游戏 🎉'}
+          {answered && ' →'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════
+// SCENE: Story Game
+// ══════════════════════════════════════════
+function StoryScene({ onComplete, onBack }) {
+  const [chapterIdx, setChapterIdx] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [showResult, setShowResult] = useState(false);
+  const [coinsEarned, setCoinsEarned] = useState(0);
+  const chapter = STORY_CHAPTERS[chapterIdx];
+
+  function handleChoice(i) {
+    if (selected !== null) return;
+    setSelected(i);
+    setTimeout(() => setShowResult(true), 400);
+    setCoinsEarned(c => c + 33);
+  }
+
+  function handleNext() {
+    if (chapterIdx < STORY_CHAPTERS.length - 1) {
+      setChapterIdx(i => i + 1);
+      setSelected(null);
+      setShowResult(false);
+    } else {
+      onComplete(100);
+    }
+  }
+
+  const result = selected !== null ? chapter.choices[selected].result : null;
+
+  return (
+    <div className="story-scene">
+      <div className="story-nav">
+        <div className="back-btn" onClick={onBack}><IconBack/></div>
+        <div className="story-chapter">
+          第 {chapterIdx+1} 章 / 共 {STORY_CHAPTERS.length} 章 · 《繁花》二创
+        </div>
+        <div className="story-coin-live">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <circle cx="7" cy="7" r="6.5" fill="#f5a623"/>
+            <text x="7" y="10" textAnchor="middle" fontSize="6" fontWeight="800" fill="white" fontFamily="sans-serif">¥</text>
+          </svg>
+          +{coinsEarned}
+        </div>
+      </div>
+
+      {/* Cinematic scene */}
+      <div className="story-cinematic">
+        <div style={{
+          position:'absolute',inset:0,
+          background:`linear-gradient(135deg, ${chapter.sceneBg[0]}, ${chapter.sceneBg[1]})`,
+          display:'flex',alignItems:'center',justifyContent:'center',
+          flexDirection:'column',gap:6,
+        }}>
+          {[...Array(4)].map((_,i)=>(
+            <div key={i} style={{position:'absolute',left:0,right:0,top:`${20+i*18}%`,height:'1px',background:'rgba(255,255,255,0.04)'}}/>
+          ))}
+          <div style={{fontSize:44,lineHeight:1}}>{chapter.sceneEmoji}</div>
+          <div style={{fontSize:13,color:'rgba(255,255,255,0.5)',letterSpacing:2}}>{chapter.title}</div>
+        </div>
+        <div style={{position:'absolute',inset:0,background:'linear-gradient(180deg,transparent 50%,rgba(0,0,0,0.6) 100%)'}}/>
+        <div className="story-scene-label">{chapter.sceneDesc}</div>
+        <div className="story-ad-badge">广告</div>
+      </div>
+
+      {/* Narrative */}
+      <div className="story-narrative">
+        <div className="story-narrator">剧情</div>
+        <div className="story-text">{chapter.narrative}</div>
+      </div>
+
+      {/* Brand insert */}
+      <div className="story-brand-insert">
+        <div style={{width:36,height:36,borderRadius:10,background:'linear-gradient(135deg,#e8f8f0,#c5eedd)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,flexShrink:0}}>
+          {chapter.brandInsert.icon}
+        </div>
+        <div style={{flex:1}}>
+          <div style={{color:'#1a1a1a',fontSize:13,fontWeight:600}}>{chapter.brandInsert.name}</div>
+          <div style={{color:'#aaa',fontSize:11,marginTop:1}}>{chapter.brandInsert.tagline}</div>
+        </div>
+        <div style={{fontSize:9,color:'#bbb',border:'1px solid #ddd',borderRadius:3,padding:'1px 4px',letterSpacing:0.5}}>广告</div>
+      </div>
+
+      {/* Choices or Result */}
+      <div className="story-choices">
+        {!showResult ? (
+          <>
+            <div className="story-choice-label">你来决定剧情走向</div>
+            {chapter.choices.map((c, i) => (
+              <button
+                key={i}
+                className={`story-choice-btn ${c.isBrand?'brand-choice':''} ${selected===i?'selected':''}`}
+                onClick={() => handleChoice(i)}
+                style={{opacity: selected!==null && selected!==i ? 0.45 : 1}}
+              >
+                <div className="story-choice-icon">{c.icon}</div>
+                <div className="story-choice-body">
+                  <div className="story-choice-title">{c.title}</div>
+                  <div className="story-choice-desc">{c.desc}</div>
+                  {c.isBrand && <div className="story-choice-tag">🥛 {c.tag}</div>}
+                </div>
+              </button>
+            ))}
+          </>
+        ) : (
+          <div className="story-result-strip">
+            <div className="story-result-title">✨ {result.title}</div>
+            <div className="story-result-text" dangerouslySetInnerHTML={{__html: result.text}}/>
+          </div>
+        )}
+      </div>
+
+      {showResult && (
+        <div className="story-bottom">
+          <button className="next-btn active" onClick={handleNext}>
+            {chapterIdx < STORY_CHAPTERS.length-1 ? `下一章节 →` : '完成故事 🎉'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════
+// SCENE 4: Result
+// ══════════════════════════════════════════
+function ResultScene({ totalCoins, onRedeem, onMore, onBack }) {
+  return (
+    <div className="result-scene">
+      <div className="result-header">
+        <div className="back-btn" onClick={onBack}><IconBack/></div>
+        <div style={{color:'#aaa',fontSize:13}}>游戏完成</div>
+      </div>
+      <div className="result-content">
+        <div className="result-burst"><span className="result-emoji">🎉</span></div>
+        <div className="result-title">完美通关！</div>
+        <div className="result-sub">你对《繁花》和纯甄的了解真棒</div>
+        <div className="coin-earned">
+          <div className="coin-earned-amount">+60</div>
+          <div className="coin-earned-label">🪙 本次获得奖励币 · 累计 {totalCoins} 枚</div>
+        </div>
+        <div className="brand-recall">
+          <div className="brand-recall-title">今日品牌记忆</div>
+          <div className="brand-recall-items">
+            <div className="brand-recall-item">🥛 纯甄酸奶</div>
+            <div className="brand-recall-item">🌸 桂花糯米味</div>
+            <div className="brand-recall-item">🎁 联名礼盒</div>
+            <div className="brand-recall-item">🦠 活性乳酸菌</div>
+          </div>
+        </div>
+      </div>
+      <div className="result-actions">
+        <button className="cta-primary" onClick={onRedeem}>🎬 用 60 枚解锁《繁花》第 26 集</button>
+        <button className="cta-secondary" onClick={onMore}>再来一局，多赚奖励币</button>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════
+// SCENE 5: Redeem
+// ══════════════════════════════════════════
+function RedeemScene({ coins, onBack, onUnlock }) {
+  const [tab, setTab] = useState('content');
+  const tabs = [{id:'content',label:'解锁内容'},{id:'coupon',label:'优惠券'},{id:'skin',label:'皮肤装扮'}];
+  const filtered = {
+    content: REDEEM_ITEMS.filter(i => ['vip','advance','boost'].includes(i.type)),
+    coupon:  REDEEM_ITEMS.filter(i => i.type === 'coupon'),
+    skin:    REDEEM_ITEMS.filter(i => i.type === 'skin'),
+  }[tab];
+
+  return (
+    <div className="redeem-scene">
+      <div className="redeem-header">
+        <div className="back-btn" onClick={onBack}><IconBack/></div>
+        <div className="redeem-title-block">
+          <div className="redeem-title">奖励币兑换</div>
+          <div className="redeem-sub">用游戏赚到的奖励币解锁权益</div>
+        </div>
+        <div className="total-coins">
+          <div className="total-coins-num">{coins}</div>
+          <div className="total-coins-unit">🪙 枚</div>
+        </div>
+      </div>
+      <div className="redeem-tabs">
+        {tabs.map(t => (
+          <button key={t.id} className={`tab-btn ${tab===t.id?'active':''}`} onClick={()=>setTab(t.id)}>{t.label}</button>
+        ))}
+      </div>
+      <div className="redeem-list">
+        {filtered.map((item, i) => {
+          const canAfford = coins >= item.cost;
+          return (
+            <div key={i} className={`redeem-card ${canAfford?'can-redeem':''}`}
+              onClick={() => canAfford && item.type==='vip' && onUnlock()}>
+              <div className="redeem-card-icon">{item.icon}</div>
+              <div className="redeem-card-body">
+                <div className="redeem-card-name">{item.name}</div>
+                <div className="redeem-card-desc">{item.desc}</div>
+              </div>
+              <div className="redeem-card-right">
+                <div className="redeem-cost">🪙 {item.cost}</div>
+                <button className={`redeem-btn ${canAfford?'':'disabled'}`}
+                  onClick={e=>{e.stopPropagation(); canAfford && item.type==='vip' && onUnlock();}}>
+                  {canAfford ? '立即兑换' : `差 ${item.cost-coins} 枚`}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════
+// SCENE 6: Unlock Success
+// ══════════════════════════════════════════
+function UnlockScene({ onWatch, onHome }) {
+  return (
+    <div className="unlock-scene">
+      <div className="unlock-anim"><span className="unlock-emoji">🔓</span></div>
+      <div className="unlock-title">解锁成功！</div>
+      <div className="unlock-sub">消耗 60 枚奖励币<br/>《繁花》第 26 集已解锁，7天内可观看</div>
+      <div className="unlock-ep-card">
+        <div className="unlock-ep-thumb">🎬</div>
+        <div className="unlock-ep-info">
+          <div className="unlock-ep-label">已解锁</div>
+          <div className="unlock-ep-name">《繁花》第 26 集</div>
+          <div className="unlock-badge">✓ 免费解锁 · 7天有效</div>
+        </div>
+      </div>
+      <button className="watch-now-btn" onClick={onWatch}>立即观看 →</button>
+      <button className="back-home-btn" onClick={onHome}>返回 AdPlay 首页</button>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════
+// Main App
+// ══════════════════════════════════════════
+function App() {
+  const [scene, setScene] = useState('video');
+  const [prevScene, setPrevScene] = useState(null);
+  const [coins, setCoins] = useState(0);
+
+  const scenes = ['video','adplay-home','brand-video','quiz','story','result','redeem','unlock'];
+
+  function goTo(s) { setPrevScene(scene); setScene(s); }
+
+  useEffect(() => {
+    const dots = document.getElementById('flow-dots');
+    if (dots) dots.innerHTML = scenes.map(s =>
+      `<div class="flow-dot ${s===scene?'active':''}" title="${s}"></div>`
+    ).join('');
+  }, [scene]);
+
+  return (
+    <div className="phone-shell">
+      <div className="screen">
+        <StatusBar dark={scene==='video'}/>
+        <div className="app-content">
+          {scene==='video' && <VideoScene onNext={()=>goTo('adplay-home')}/>}
+          {scene==='adplay-home' && (
+            <AdplayHome coins={coins} onSelectGame={(type)=>goTo(type==='story'?'story':'brand-video')} onRedeem={()=>goTo('redeem')} onBack={()=>goTo('video')}/>
+          )}
+          {scene==='brand-video' && (
+            <BrandVideoScene onFinish={()=>goTo('quiz')}/>
+          )}
+          {scene==='quiz' && (
+            <QuizScene onComplete={()=>{setCoins(c=>c+60);goTo('result');}} onBack={()=>goTo('adplay-home')}/>
+          )}
+          {scene==='story' && (
+            <StoryScene onComplete={()=>{setCoins(c=>c+100);goTo('result');}} onBack={()=>goTo('adplay-home')}/>
+          )}
+          {scene==='result' && (
+            <ResultScene totalCoins={coins} onRedeem={()=>goTo('redeem')} onMore={()=>goTo('adplay-home')} onBack={()=>goTo('adplay-home')}/>
+          )}
+          {scene==='redeem' && (
+            <RedeemScene coins={coins} onBack={()=>goTo(prevScene==='result'?'result':'adplay-home')} onUnlock={()=>{setCoins(c=>c-60);goTo('unlock');}}/>
+          )}
+          {scene==='unlock' && <UnlockScene onWatch={()=>goTo('video')} onHome={()=>goTo('adplay-home')}/>}
+        </div>
+        <div className="home-indicator"/>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
